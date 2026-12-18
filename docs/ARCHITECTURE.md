@@ -31,24 +31,21 @@ O código é organizado por *feature*, não por tipo de arquivo:
   Respeita `prefers-reduced-motion` e pausa automaticamente quando a aba fica
   oculta. Fica isolada para poder ser removida/trocada sem afetar o timer.
 
-## Por que o morcego virou sprite
+## Por que o morcego é um sprite sheet gerado por script
 
-A animação do morcego era um único `<div>` com ~8 keyframes de `box-shadow`,
-cada um listando centenas de "pixels" (uma sombra por pixel). Isso gerava um
-arquivo CSS de ~143 KB minificado e forçava o navegador a recalcular centenas
-de `box-shadow` a cada troca de frame.
+Originalmente o morcego era um único `<div>` com ~8 keyframes de `box-shadow`
+(de um CodePen de terceiros) que gerava ~143 KB de CSS e forçava o navegador a
+recalcular centenas de sombras a cada frame.
 
-`scripts/build-bat-sprite.mjs` faz o parsing desses keyframes uma única vez e
-rasteriza cada frame num sprite sheet PNG (`src/styles/bat-sprite.png`, 8
-frames, ~11 KB), referenciado por `bat.css` com uma `url()` relativa para que
-o Vite gerencie o hash/caminho final do arquivo (funciona em qualquer
-subpath de deploy). O CSS final só precisa de uma animação de
-`background-position` com `steps(8)` — resultado: CSS final caiu de 142,9 KB
-para 4,23 KB.
+Hoje `scripts/build-bat-sprite.mjs` gera um sprite sheet PNG **100% original**
+(`src/styles/bat-sprite.png`, 8 frames de `180×140`, `~8 KB`) já na paleta
+azul-meia-noite e luar prateado da floresta, referenciado por `bat.css` com uma
+`url()` relativa para que o Vite gerencie o hash/caminho final do arquivo
+(funciona em qualquer subpath de deploy). O CSS só anima `background-position`
+com `steps(8)`.
 
-Se algum dia o desenho do morcego mudar, edite os keyframes de origem (git
-history do commit que introduziu o sprite tem a versão anterior em
-`box-shadow`) e rode `node scripts/build-bat-sprite.mjs` de novo.
+Para ajustar o desenho ou paleta do morcego, edite `scripts/build-bat-sprite.mjs`
+e rode `node scripts/build-bat-sprite.mjs`.
 
 ## Deploy e caminhos de asset
 

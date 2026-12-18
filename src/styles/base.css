@@ -21,13 +21,7 @@ body {
   overflow: hidden;
   height: 100vh;
   position: relative;
-  background: linear-gradient(180deg,
-    #0a0a0f 0%,
-    #121018 40%,
-    #1a1325 60%,
-    #2a1b3d 75%,
-    #3a2252 90%,
-    #1a1128 100%);
+  background-color: #050a1a;
 }
 
 .container {

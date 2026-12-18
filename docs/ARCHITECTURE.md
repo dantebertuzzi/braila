@@ -21,9 +21,15 @@ O código é organizado por *feature*, não por tipo de arquivo:
   Promise de `play()` (navegadores podem bloquear autoplay antes de qualquer
   interação do usuário).
 
-- **`src/background/`** — decoração visual (estrelas, nuvens, constelações),
-  sem lógica de negócio. Fica isolada para deixar claro que é puramente
-  cosmética e pode ser removida/trocada sem afetar o timer.
+- **`src/background/`** — cenário noturno híbrido (puramente decorativo, sem
+  lógica de negócio). Combina uma ilustração estática em pixel art
+  (`night-forest.webp`, referenciada por `pixel-sky.css` para que o Vite resolva
+  o caminho sob `base: './'`) com um `<canvas>` 2D (`PixelSky.js`) sincronizado
+  às coordenadas exatas e à grade de pixels da imagem (estrelas piscando,
+  estrelas cadentes, fumaça na chaminé, luz pulsante nas janelas da cabana,
+  morcegos, névoa, brilhos/ondas na trilha de pedra e vaga-lumes interativos).
+  Respeita `prefers-reduced-motion` e pausa automaticamente quando a aba fica
+  oculta. Fica isolada para poder ser removida/trocada sem afetar o timer.
 
 ## Por que o morcego virou sprite
 

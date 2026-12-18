@@ -38,7 +38,7 @@ src/
   main.js          ponto de entrada: instancia PixelSky e TimerController
   timer/           regra de negócio do timer (controller, Web Worker, constantes)
   audio/           reprodução de som (pré-carregamento, tratamento de autoplay bloqueado)
-  background/      fundo animado (estrelas, nuvens, constelações) — decorativo
+  background/      fundo noturno em pixel art (night-forest.webp + canvas 2D interativo) — decorativo
   styles/          CSS dividido por responsabilidade (base, timer, pixel-sky, bat)
 scripts/           scripts de build auxiliares (geração do sprite do morcego)
 tests/unit/        testes unitários (Vitest)

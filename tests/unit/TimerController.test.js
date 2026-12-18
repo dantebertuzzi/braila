@@ -4,15 +4,18 @@ import { TimerController } from '../../src/timer/TimerController.js';
 class MockWorker {
   constructor() {
     this.postMessage = vi.fn();
+    this.terminate = vi.fn();
     this.onmessage = null;
   }
 }
 
 function buildFixture() {
+  document.body.className = '';
   document.body.innerHTML = `
-    <button id="start"><i class="fas fa-play"></i></button>
-    <button id="stop"></button>
-    <button id="reset"></button>
+    <div id="phase"><span class="phase-label">Study Session</span></div>
+    <button id="start" type="button" aria-label="Start timer"><svg data-icon="play"></svg></button>
+    <button id="stop" type="button" aria-label="Stop timer" disabled></button>
+    <button id="reset" type="button" aria-label="Reset timer"></button>
     <div class="time-display"></div>
     <input type="range" id="study-time" min="1" max="60" value="30">
     <input type="range" id="break-time" min="1" max="30" value="10">
@@ -22,10 +25,21 @@ function buildFixture() {
   `;
 }
 
+function createMemoryStorage() {
+  const store = new Map();
+  return {
+    getItem: (key) => (store.has(key) ? store.get(key) : null),
+    setItem: (key, value) => { store.set(key, String(value)); },
+    removeItem: (key) => { store.delete(key); },
+    clear: () => { store.clear(); },
+  };
+}
+
 describe('TimerController', () => {
   let controller;
 
   beforeEach(() => {
+    vi.stubGlobal('localStorage', createMemoryStorage());
     vi.stubGlobal('Worker', MockWorker);
     vi.stubGlobal('Audio', class {
       play() { return Promise.resolve(); }
@@ -35,14 +49,17 @@ describe('TimerController', () => {
   });
 
   afterEach(() => {
+    controller?.destroy();
     vi.unstubAllGlobals();
   });
 
-  it('renders the default study time on load', () => {
+  it('renders the default study time on load with stop disabled', () => {
     expect(document.querySelector('.time-display').textContent).toBe('30:00');
+    expect(document.getElementById('stop').disabled).toBe(true);
+    expect(document.title).toBe('Brai.la - Productivity Timer & Focus Sessions');
   });
 
-  it('start() posts a start command and switches the button to pause', () => {
+  it('start() posts a start command, switches the icon to pause, and updates document.title', () => {
     controller.start();
 
     expect(controller.worker.postMessage).toHaveBeenCalledWith({
@@ -51,24 +68,30 @@ describe('TimerController', () => {
       seconds: 0,
     });
     expect(controller.isRunning).toBe(true);
-    expect(document.getElementById('start').innerHTML).toContain('fa-pause');
+    expect(document.getElementById('start').innerHTML).toContain('data-icon="pause"');
+    expect(document.getElementById('start').getAttribute('aria-label')).toBe('Pause timer');
     expect(document.getElementById('stop').disabled).toBe(false);
+    expect(document.title).toBe('30:00 • Study — Brai.la');
   });
 
-  it('pause() posts a pause command and switches the button back to play', () => {
+  it('pause() posts a pause command, switches back to play, and updates phase/body', () => {
     controller.start();
     controller.pause();
 
     expect(controller.worker.postMessage).toHaveBeenLastCalledWith({ command: 'pause' });
     expect(controller.isRunning).toBe(false);
-    expect(document.getElementById('start').innerHTML).toContain('fa-play');
+    expect(document.getElementById('start').innerHTML).toContain('data-icon="play"');
+    expect(document.body.classList.contains('paused-background')).toBe(true);
+    expect(document.querySelector('#phase .phase-label').textContent).toBe('Paused');
+    expect(document.title).toBe('30:00 • Paused — Brai.la');
   });
 
-  it('stop() resets the display to the configured study time and disables stop', () => {
+  it('stop() resets the display to configured study time, clears background states, and disables stop', () => {
     document.getElementById('study-time').value = '45';
     document.getElementById('study-time').dispatchEvent(new Event('input'));
 
     controller.start();
+    controller.pause();
     controller.stop();
 
     expect(controller.worker.postMessage).toHaveBeenLastCalledWith({
@@ -77,6 +100,9 @@ describe('TimerController', () => {
     });
     expect(document.querySelector('.time-display').textContent).toBe('45:00');
     expect(document.getElementById('stop').disabled).toBe(true);
+    expect(document.body.classList.contains('paused-background')).toBe(false);
+    expect(document.body.classList.contains('finished-background')).toBe(false);
+    expect(document.title).toBe('Brai.la - Productivity Timer & Focus Sessions');
   });
 
   it('falls back to the default study/break time when the slider value is invalid', () => {
@@ -88,10 +114,12 @@ describe('TimerController', () => {
     expect(document.getElementById('study-value').textContent).toBe('30');
   });
 
-  it('updates the display when the worker reports a tick', () => {
+  it('updates the display and tab title when the worker reports a tick', () => {
+    controller.start();
     controller.worker.onmessage({ data: { type: 'update', minutes: 29, seconds: 59 } });
 
     expect(document.querySelector('.time-display').textContent).toBe('29:59');
+    expect(document.title).toBe('29:59 • Study — Brai.la');
   });
 
   it('on cycleComplete(isBreak: true) switches to break time and counts the cycle', () => {
@@ -99,7 +127,9 @@ describe('TimerController', () => {
 
     expect(document.getElementById('cycles').textContent).toBe('Completed cycles: 1');
     expect(document.body.classList.contains('finished-background')).toBe(true);
+    expect(document.querySelector('#phase .phase-label').textContent).toBe('Break Time');
     expect(document.querySelector('.time-display').textContent).toBe('10:00');
+    expect(document.title).toBe('10:00 • Break — Brai.la');
     expect(controller.worker.postMessage).toHaveBeenLastCalledWith({
       command: 'start',
       minutes: 10,
@@ -112,6 +142,7 @@ describe('TimerController', () => {
     controller.worker.onmessage({ data: { type: 'cycleComplete', isBreak: false } });
 
     expect(document.body.classList.contains('finished-background')).toBe(false);
+    expect(document.querySelector('#phase .phase-label').textContent).toBe('Study Session');
     expect(document.querySelector('.time-display').textContent).toBe('30:00');
   });
 
@@ -132,5 +163,32 @@ describe('TimerController', () => {
       minutes: 30,
       seconds: 0,
     });
+  });
+
+  it('supports Space (toggle) and R (reset) keyboard shortcuts outside form inputs', () => {
+    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true }));
+    expect(controller.isRunning).toBe(true);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', bubbles: true }));
+    expect(controller.isRunning).toBe(false);
+    expect(document.getElementById('cycles').textContent).toBe('Completed cycles: 0');
+  });
+
+  it('persists and restores study/break settings and completed cycles via localStorage', () => {
+    document.getElementById('study-time').value = '50';
+    document.getElementById('study-time').dispatchEvent(new Event('input'));
+    document.getElementById('break-time').value = '15';
+    document.getElementById('break-time').dispatchEvent(new Event('input'));
+    controller.worker.onmessage({ data: { type: 'cycleComplete', isBreak: true } });
+
+    controller.destroy();
+    buildFixture();
+    controller = new TimerController(document);
+
+    expect(controller.studyTimeMin).toBe(50);
+    expect(controller.breakTimeMin).toBe(15);
+    expect(controller.cyclesCompleted).toBe(1);
+    expect(document.querySelector('.time-display').textContent).toBe('50:00');
+    expect(document.getElementById('cycles').textContent).toBe('Completed cycles: 1');
   });
 });

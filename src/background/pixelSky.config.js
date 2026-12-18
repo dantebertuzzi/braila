@@ -6,9 +6,32 @@ export const MOON = { x: 1052, y: 141, r: 46 };
 export const UI_QUIET_ZONE = { x: 540, y: 95, w: 264, h: 255 };
 
 export const STAR_ZONES = [
-  { x: 515, y: 14, w: 465, h: 305, count: 34 },
-  { x: 405, y: 18, w: 120, h: 175, count: 7 },
-  { x: 1120, y: 12, w: 205, h: 82, count: 7 },
+  { x: 515, y: 14, w: 465, h: 315, count: 42 },
+  { x: 400, y: 18, w: 125, h: 180, count: 9 },
+  { x: 1120, y: 12, w: 205, h: 86, count: 9 },
+];
+
+// Delicate constellations in the open sky (nodes + edge index pairs)
+export const CONSTELLATIONS = [
+  {
+    nodes: [
+      { x: 552, y: 52 },
+      { x: 594, y: 76 },
+      { x: 642, y: 60 },
+      { x: 688, y: 90 },
+      { x: 650, y: 122 },
+    ],
+    edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 1]],
+  },
+  {
+    nodes: [
+      { x: 835, y: 42 },
+      { x: 878, y: 66 },
+      { x: 924, y: 54 },
+      { x: 952, y: 88 },
+    ],
+    edges: [[0, 1], [1, 2], [2, 3]],
+  },
 ];
 
 export const CHIMNEY = { x: 339, y: 382 };
@@ -30,20 +53,32 @@ export const CABIN_WINDOWS = [
   { x: 421, y: 525 },
 ];
 
-export const FIREFLY_ZONES = [
-  { x: 25, y: 545, w: 375, h: 185, count: 8 },
-  { x: 405, y: 565, w: 205, h: 115, count: 4 },
-  { x: 890, y: 550, w: 425, h: 185, count: 9 },
+export const TREE_LEAF_SPAWN = { x: 80, y: 36, w: 460, h: 210 };
+
+export const FOREST_EYE_SPOTS = [
+  { x: 64, y: 565, color: '#ffd97d' },
+  { x: 145, y: 485, color: '#c4b5fd' },
+  { x: 965, y: 545, color: '#ffd97d' },
+  { x: 1138, y: 515, color: '#a5f3fc' },
+  { x: 1250, y: 560, color: '#ffd97d' },
 ];
 
-export const PATH_GLINT_COUNT = 22;
+export const FIREFLY_ZONES = [
+  { x: 25, y: 540, w: 380, h: 195, count: 11 },
+  { x: 405, y: 560, w: 215, h: 125, count: 6 },
+  { x: 885, y: 545, w: 435, h: 190, count: 12 },
+];
+
+export const PATH_GLINT_COUNT = 28;
 
 export const MIST_BANDS = [
-  { x: 160, y: 542, w: 150, speed: 6, alpha: 0.14 },
-  { x: 470, y: 556, w: 190, speed: 5, alpha: 0.12 },
-  { x: 760, y: 538, w: 170, speed: 4.5, alpha: 0.11 },
-  { x: 980, y: 562, w: 160, speed: 5.5, alpha: 0.1 },
-  { x: 310, y: 575, w: 140, speed: 7, alpha: 0.1 },
+  { x: 120, y: 528, w: 185, speed: 6.5, alpha: 0.14 },
+  { x: 430, y: 548, w: 220, speed: 5.0, alpha: 0.13 },
+  { x: 740, y: 534, w: 195, speed: 4.4, alpha: 0.12 },
+  { x: 960, y: 558, w: 185, speed: 5.8, alpha: 0.11 },
+  { x: 260, y: 572, w: 175, speed: 7.4, alpha: 0.11 },
+  { x: 590, y: 584, w: 210, speed: 4.0, alpha: 0.1 },
+  { x: 1050, y: 522, w: 155, speed: 5.2, alpha: 0.1 },
 ];
 
 // Two-frame pixel-art bat silhouette (7x3 pixels)
@@ -55,17 +90,27 @@ export const BAT_FRAMES = [
 export const PALETTE = {
   star: '#e6f0ff',
   starWarm: '#fff2cc',
-  shootingStar: '#f2f7ff',
+  constellation: '#8cb8eb',
+  shootingStarHead: '#ffffff',
+  shootingStarTail: '#b8dcff',
   glint: '#cde6ff',
   smoke: '#8aa8cc',
+  ember: '#ffbe6b',
+  emberGlow: '255, 178, 86',
+  leafDark: '#355680',
+  leafLight: '#7da5d4',
   bat: '#091024',
-  batHighlight: '#365278',
   fly: '#eaffaa',
   flyGlow: '218, 255, 165',
+  flyBreak: '#86efac',
+  flyBreakGlow: '110, 231, 183',
   windowGlow: '255, 220, 148',
   moonGlow: '186, 218, 255',
+  moonRay: '175, 214, 255',
   ripple: '#b8dcff',
   sparkle: '#e8f4ff',
+  trail: '#c4b5fd',
+  trailAlt: '#b8dcff',
   mist: '#8fb4db',
 };
 

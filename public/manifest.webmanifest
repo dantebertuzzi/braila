@@ -1,7 +1,7 @@
 {
   "name": "Brai.la — Productivity Timer",
   "short_name": "Brai.la",
-  "description": "Customizable Pomodoro timer with study/break cycles and a moonlit pixel-art night forest.",
+  "description": "Customizable focus timer with study/break cycles and a moonlit pixel-art night forest.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

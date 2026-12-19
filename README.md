@@ -1,6 +1,6 @@
 # Brai.la — Productivity Timer
 
-Timer de produtividade estilo Pomodoro, com ciclos configuráveis de estudo/pausa
+Timer de produtividade e foco, com ciclos configuráveis de estudo/pausa
 e um fundo animado (céu noturno pixelado + morcego).
 
 ## Stack

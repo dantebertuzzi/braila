@@ -15,8 +15,8 @@
   image-rendering: -moz-crisp-edges;
   image-rendering: crisp-edges;
   filter:
-    drop-shadow(0 0 12px rgba(128, 76, 255, 0.45))
-    drop-shadow(0 0 26px rgba(158, 203, 255, 0.22));
+    drop-shadow(0 0 12px rgba(220, 238, 255, 0.42))
+    drop-shadow(0 0 26px rgba(158, 203, 255, 0.24));
   pointer-events: none;
   flex-shrink: 0;
   animation:

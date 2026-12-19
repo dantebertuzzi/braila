@@ -55,3 +55,55 @@ body {
   clip: rect(0, 0, 0, 0);
   border: 0;
 }
+
+.mk-brand {
+  position: fixed;
+  left: 20px;
+  bottom: 18px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(5, 11, 28, 0.5);
+  border: 1px solid rgba(168, 206, 250, 0.2);
+  backdrop-filter: blur(6px);
+  opacity: 0.82;
+  transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mk-brand:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+  border-color: rgba(196, 224, 255, 0.5);
+  box-shadow: 0 0 16px rgba(158, 203, 255, 0.25);
+}
+
+.mk-brand:focus-visible {
+  outline: 2px solid var(--moon-bright);
+  outline-offset: 3px;
+  opacity: 1;
+}
+
+.mk-brand-logo {
+  display: block;
+  width: 150px;
+  height: 48px;
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(0 1px 4px rgba(4, 9, 24, 0.9));
+}
+
+@media (max-width: 640px) {
+  body {
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .mk-brand {
+    position: relative;
+    left: auto;
+    bottom: auto;
+  }
+}

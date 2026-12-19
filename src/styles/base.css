@@ -1,50 +1,115 @@
-@font-face {
-  font-family: "Digital";
-  src: url("//db.onlinewebfonts.com/t/8e22783d707ad140bffe18b2a3812529.eot");
-  src: url("//db.onlinewebfonts.com/t/8e22783d707ad140bffe18b2a3812529.eot?#iefix") format("embedded-opentype"),
-       url("//db.onlinewebfonts.com/t/8e22783d707ad140bffe18b2a3812529.woff2") format("woff2"),
-       url("//db.onlinewebfonts.com/t/8e22783d707ad140bffe18b2a3812529.woff") format("woff"),
-       url("//db.onlinewebfonts.com/t/8e22783d707ad140bffe18b2a3812529.ttf") format("truetype"),
-       url("//db.onlinewebfonts.com/t/8e22783d707ad140bffe18b2a3812529.svg#Digital-7") format("svg");
+:root {
+  --font-display: 'Silkscreen', 'Courier New', monospace;
+  --font-ui: 'Pixelify Sans', system-ui, -apple-system, sans-serif;
+  --bg-night: #050a1a;
+  --text-primary: #eef6ff;
+  --text-muted: #a9c4e4;
+  --moon-accent: #9ecbff;
+  --moon-bright: #dceeff;
+  --break-accent: #a7f3d0;
+  --paused-accent: #fcd34d;
+  --panel-bg: rgba(5, 11, 28, 0.56);
+  --panel-border: rgba(168, 206, 250, 0.24);
 }
 
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 body {
-  color: #ffffff;
-  font-family: "Digital";
+  color: var(--text-primary);
+  font-family: var(--font-ui);
   text-align: center;
-  overflow: hidden;
-  height: 100vh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 3vh, 32px) 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
   position: relative;
-  background: linear-gradient(180deg,
-    #0a0a0f 0%,
-    #121018 40%,
-    #1a1325 60%,
-    #2a1b3d 75%,
-    #3a2252 90%,
-    #1a1128 100%);
+  background-color: var(--bg-night);
+  -webkit-font-smoothing: antialiased;
 }
 
 .container {
-    margin-top: 300px;
-    position: relative;
-    z-index: 1;
-}
-
-h1 {
-    color: #5822d4;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .visually-hidden {
   position: absolute !important;
-  width: 1px; height: 1px;
-  padding: 0; margin: -1px;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
   overflow: hidden;
-  clip: rect(0,0,0,0);
+  clip: rect(0, 0, 0, 0);
   border: 0;
+}
+
+.mk-brand {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(5, 11, 28, 0.5);
+  border: 1px solid rgba(168, 206, 250, 0.2);
+  backdrop-filter: blur(6px);
+  opacity: 0.82;
+  transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mk-brand:hover {
+  opacity: 1;
+  transform: translate(-50%, -2px);
+  border-color: rgba(196, 224, 255, 0.5);
+  box-shadow: 0 0 16px rgba(158, 203, 255, 0.25);
+}
+
+.mk-brand:focus-visible {
+  outline: 2px solid var(--moon-bright);
+  outline-offset: 3px;
+  opacity: 1;
+}
+
+.mk-brand-logo {
+  display: block;
+  width: 150px;
+  height: 48px;
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(0 1px 4px rgba(4, 9, 24, 0.9));
+}
+
+@media (max-width: 640px), (max-height: 740px) {
+  body {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .mk-brand {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+  }
+
+  .mk-brand:hover {
+    transform: translateY(-2px);
+  }
 }

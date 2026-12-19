@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050a1a">
   <title>Brai.la - Productivity Timer & Focus Sessions</title>
   <meta name="description" content="Boost your productivity with Brai.la's customizable Pomodoro timer. Manage your study and break sessions, track cycles, and stay focused with a minimalist interface.">
   <meta name="keywords" content="productivity, pomodoro, timer, focus, study, break, task management, time management, work sessions, efficiency, braila">
@@ -18,61 +19,105 @@
   <meta name="twitter:image" content="https://brai.la/og-image.png">
   <link rel="canonical" href="https://brai.la/">
   <link rel="icon" href="favicon.png" type="image/png">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap">
 </head>
 <body>
-    <!-- Pixel night background -->
-    <div class="pixel-container"></div>
-    <!-- Poste de luz central -->
-    <div class="lamppost">
-        <div class="lamp-pole">
-            <div class="lamp-head"></div>
-            <div class="lamp-light"></div>
+  <!-- Pixel night background -->
+  <div class="pixel-container" aria-hidden="true"></div>
+
+  <main class="container">
+    <div class="bat" aria-hidden="true"></div>
+    <h1 class="visually-hidden">Brai.la Productivity Timer</h1>
+
+    <div id="phase" class="phase-badge" aria-live="polite">
+      <span class="phase-dot" aria-hidden="true"></span>
+      <span class="phase-label">Study Session</span>
+    </div>
+
+    <div id="timer" class="timer" role="timer" aria-live="off">
+      <div class="time-display">
+        <span id="minutes">30</span>:<span id="seconds">00</span>
+      </div>
+    </div>
+
+    <div id="buttons" class="buttons" role="group" aria-label="Timer controls">
+      <button id="start" type="button" aria-label="Start timer" title="Start (Space)">
+        <svg class="icon" data-icon="play" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 2h2v2h2v2h2v1h2v2h-2v1H8v2H6v2H4z"/></svg>
+      </button>
+      <button id="stop" type="button" aria-label="Stop timer" title="Stop" disabled>
+        <svg class="icon" data-icon="stop" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 3h10v10H3z"/></svg>
+      </button>
+      <button id="reset" type="button" aria-label="Reset timer and cycles" title="Reset (R)">
+        <svg class="icon" data-icon="reset" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 2h6v2H5zm6-1h2v5h-2zM9 4h5v2H9zM3 4h2v2H3zM2 6h2v4H2zm1 4h2v2H3zm2 2h6v2H5zm6-2h2v2h-2zm1-2h2v2h-2z"/></svg>
+      </button>
+      <button id="mute" type="button" aria-label="Mute sounds" aria-pressed="false" title="Mute / Unmute (M)">
+        <svg class="icon" data-icon="sound-on" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 6h3v4H2zm3-2h2v8H5zm2-2h2v12H7zm3 3h1v1h-1zm1 1h1v4h-1zm-1 4h1v1h-1zm3-7h1v1h-1zm1 1h1v8h-1zm-1 8h1v1h-1z"/></svg>
+      </button>
+      <button id="notify" type="button" aria-label="Enable notifications" aria-pressed="false" title="Toggle desktop notifications">
+        <svg class="icon" data-icon="bell" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 1h2v2H7zM5 3h6v2H5zM4 5h8v5H4zm-2 5h12v2H2zm4 3h4v2H6z"/></svg>
+      </button>
+    </div>
+
+    <section class="settings" aria-labelledby="settings-heading">
+      <h2 id="settings-heading">Timer Settings</h2>
+
+      <div class="setting-group">
+        <div class="setting-header">
+          <label for="study-time">Study Time</label>
+          <span class="setting-value"><span id="study-value">30</span> min</span>
         </div>
-    </div>
-    <div class="container">
-      <div class="bat" style="position: absolute; top: -280px; left: 50%; z-index: 2;"></div>
-      <h1 class="visually-hidden">Brai.la Productivity Timer</h1>
-      <div id="timer" class="timer">
-          <div class="time-display">
-              <span id="minutes">30</span>:<span id="seconds">00</span>
-          </div>
+        <input type="range" id="study-time" min="1" max="60" value="30">
       </div>
-      <div id="buttons" class="buttons">
-          <button id="start"><i class="fas fa-play"></i></button>
-          <button id="stop"><i class="fas fa-stop"></i></button>
-          <button id="reset"><i class="fas fa-sync-alt"></i></button>
+
+      <div class="setting-group">
+        <div class="setting-header">
+          <label for="break-time">Break Time</label>
+          <span class="setting-value"><span id="break-value">10</span> min</span>
+        </div>
+        <input type="range" id="break-time" min="1" max="30" value="10">
       </div>
-      <div class="settings">
-        <br>
-        <h2>Timer Settings</h2>
-        <strong><label for="study-time">Study Time</label><br></strong>
-        <input type="range" id="study-time" min="1" max="60" value="30"><br>
-        <span id="study-value">30</span> minutes
-        <br>
-        <br>
-        <strong><label for="break-time">Break Time</label><br></strong>
-        <input type="range" id="break-time" min="1" max="30" value="10"><br>
-        <span id="break-value">10</span> minutes
-      </div>
-      <div id="cycles" class="cycles">Completed cycles: 0</div>
-    </div>
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Brai.la Productivity Timer",
-      "url": "https://brai.la/",
-      "applicationCategory": "ProductivityApplication",
-      "operatingSystem": "All",
-      "description": "Boost your productivity with Brai.la's customizable Pomodoro timer. Manage your study and break sessions, track cycles, and stay focused with a minimalist interface.",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      }
+    </section>
+
+    <div id="cycles" class="cycles">Completed cycles: 0</div>
+    <p class="shortcuts-hint" aria-hidden="true"><kbd>Space</kbd> play/pause · <kbd>R</kbd> reset · <kbd>M</kbd> mute</p>
+  </main>
+
+  <a
+    class="mk-brand"
+    href="https://morrisonkuhlsen.com"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="MorrisonKühlsen — morrisonkuhlsen.com"
+    title="MorrisonKühlsen"
+  >
+    <img
+      class="mk-brand-logo"
+      src="./src/assets/mk-logo-pixel.png"
+      alt="MorrisonKühlsen"
+      width="150"
+      height="48"
+    >
+  </a>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Brai.la Productivity Timer",
+    "url": "https://brai.la/",
+    "applicationCategory": "ProductivityApplication",
+    "operatingSystem": "All",
+    "description": "Boost your productivity with Brai.la's customizable Pomodoro timer. Manage your study and break sessions, track cycles, and stay focused with a minimalist interface.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
     }
-    </script>
-    <script type="module" src="/src/main.js"></script>
+  }
+  </script>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>

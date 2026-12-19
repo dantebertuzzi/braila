@@ -8,22 +8,31 @@ O código é organizado por *feature*, não por tipo de arquivo:
   - `TimerController.js` liga a UI (botões, sliders, display) ao Web Worker e
     ao `SoundPlayer`. Não tem estado de tempo próprio além do necessário para
     renderizar; a contagem em si vive no worker.
-  - `timer.worker.js` roda a contagem regressiva num Web Worker dedicado, para
-    que o `setInterval` de 1s não dispute a thread principal com o layout/paint
-    das animações de fundo (o que causaria "soluços" visíveis no timer se
-    estivesse tudo na mesma thread).
+  - `timer.worker.js` roda a contagem regressiva num Web Worker dedicado usando
+    timestamp real (`endTime = Date.now() + remainingMs`) com ticks de 250ms,
+    evitando drift caso a aba sofra throttling ou o computador hiberne e
+    preservando precisão de milissegundos ao pausar/retomar.
   - `timerConstants.js` centraliza `DEFAULT_STUDY_TIME_MIN`/`DEFAULT_BREAK_TIME_MIN`,
     compartilhado entre o controller e o worker — antes cada lado tinha seu
     próprio valor-padrão hardcoded, podendo divergir silenciosamente.
 
-- **`src/audio/SoundPlayer.js`** — pré-carrega os efeitos sonoros uma única vez
-  (em vez de instanciar `new Audio()` a cada ciclo) e trata a rejeição da
-  Promise de `play()` (navegadores podem bloquear autoplay antes de qualquer
-  interação do usuário).
+- **`src/audio/SoundPlayer.js`** — pré-carrega os efeitos sonoros uma única vez,
+  oferece controle de mudo, faz `unlock()` silencioso na primeira interação do
+  usuário (evitando bloqueio no Safari/iOS) e trata rejeições de `play()`.
 
-- **`src/background/`** — decoração visual (estrelas, nuvens, constelações),
-  sem lógica de negócio. Fica isolada para deixar claro que é puramente
-  cosmética e pode ser removida/trocada sem afetar o timer.
+- **`src/notifications/Notifier.js`** — encapsula a Web Notifications API,
+  pedindo permissão apenas quando o usuário ativa o botão de sino e disparando
+  alertas de fim de ciclo sem empilhar notificações (`tag: 'braila-cycle'`).
+
+- **`src/background/`** — cenário noturno híbrido (puramente decorativo, sem
+  lógica de negócio). Combina uma ilustração estática em pixel art
+  (`night-forest.webp`, referenciada por `pixel-sky.css` para que o Vite resolva
+  o caminho sob `base: './'`) com um `<canvas>` 2D (`PixelSky.js`) sincronizado
+  às coordenadas exatas e à grade de pixels da imagem (estrelas piscando,
+  estrelas cadentes, fumaça na chaminé, luz pulsante nas janelas da cabana,
+  morcegos, névoa, brilhos/ondas na trilha de pedra e vaga-lumes interativos).
+  Respeita `prefers-reduced-motion` e pausa automaticamente quando a aba fica
+  oculta. Fica isolada para poder ser removida/trocada sem afetar o timer.
 
 ## Por que o morcego virou sprite
 

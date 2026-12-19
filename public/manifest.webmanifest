@@ -1,0 +1,17 @@
+{
+  "name": "Brai.la — Productivity Timer",
+  "short_name": "Brai.la",
+  "description": "Customizable Pomodoro timer with study/break cycles and a moonlit pixel-art night forest.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050a1a",
+  "theme_color": "#050a1a",
+  "icons": [
+    {
+      "src": "./favicon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

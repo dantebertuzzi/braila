@@ -19,6 +19,7 @@
   <meta name="twitter:image" content="https://brai.la/og-image.png">
   <link rel="canonical" href="https://brai.la/">
   <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap">
@@ -52,6 +53,12 @@
       <button id="reset" type="button" aria-label="Reset timer and cycles" title="Reset (R)">
         <svg class="icon" data-icon="reset" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 2h6v2H5zm6-1h2v5h-2zM9 4h5v2H9zM3 4h2v2H3zM2 6h2v4H2zm1 4h2v2H3zm2 2h6v2H5zm6-2h2v2h-2zm1-2h2v2h-2z"/></svg>
       </button>
+      <button id="mute" type="button" aria-label="Mute sounds" aria-pressed="false" title="Mute / Unmute (M)">
+        <svg class="icon" data-icon="sound-on" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 6h3v4H2zm3-2h2v8H5zm2-2h2v12H7zm3 3h1v1h-1zm1 1h1v4h-1zm-1 4h1v1h-1zm3-7h1v1h-1zm1 1h1v8h-1zm-1 8h1v1h-1z"/></svg>
+      </button>
+      <button id="notify" type="button" aria-label="Enable notifications" aria-pressed="false" title="Toggle desktop notifications">
+        <svg class="icon" data-icon="bell" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 1h2v2H7zM5 3h6v2H5zM4 5h8v5H4zm-2 5h12v2H2zm4 3h4v2H6z"/></svg>
+      </button>
     </div>
 
     <section class="settings" aria-labelledby="settings-heading">
@@ -75,7 +82,7 @@
     </section>
 
     <div id="cycles" class="cycles">Completed cycles: 0</div>
-    <p class="shortcuts-hint" aria-hidden="true"><kbd>Space</kbd> play/pause · <kbd>R</kbd> reset</p>
+    <p class="shortcuts-hint" aria-hidden="true"><kbd>Space</kbd> play/pause · <kbd>R</kbd> reset · <kbd>M</kbd> mute</p>
   </main>
 
   <a

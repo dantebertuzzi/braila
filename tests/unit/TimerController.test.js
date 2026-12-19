@@ -16,6 +16,8 @@ function buildFixture() {
     <button id="start" type="button" aria-label="Start timer"><svg data-icon="play"></svg></button>
     <button id="stop" type="button" aria-label="Stop timer" disabled></button>
     <button id="reset" type="button" aria-label="Reset timer"></button>
+    <button id="mute" type="button" aria-label="Mute sounds" aria-pressed="false"></button>
+    <button id="notify" type="button" aria-label="Enable notifications" aria-pressed="false"></button>
     <div class="time-display"></div>
     <input type="range" id="study-time" min="1" max="60" value="30">
     <input type="range" id="break-time" min="1" max="30" value="10">
@@ -165,20 +167,25 @@ describe('TimerController', () => {
     });
   });
 
-  it('supports Space (toggle) and R (reset) keyboard shortcuts outside form inputs', () => {
+  it('supports Space (toggle), R (reset), and M (mute) keyboard shortcuts outside form inputs', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true }));
     expect(controller.isRunning).toBe(true);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'm', bubbles: true }));
+    expect(controller.sounds.isMuted).toBe(true);
+    expect(document.getElementById('mute').getAttribute('aria-pressed')).toBe('true');
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', bubbles: true }));
     expect(controller.isRunning).toBe(false);
     expect(document.getElementById('cycles').textContent).toBe('Completed cycles: 0');
   });
 
-  it('persists and restores study/break settings and completed cycles via localStorage', () => {
+  it('persists and restores study/break settings, mute state, and completed cycles via localStorage', () => {
     document.getElementById('study-time').value = '50';
     document.getElementById('study-time').dispatchEvent(new Event('input'));
     document.getElementById('break-time').value = '15';
     document.getElementById('break-time').dispatchEvent(new Event('input'));
+    controller.toggleMute();
     controller.worker.onmessage({ data: { type: 'cycleComplete', isBreak: true } });
 
     controller.destroy();
@@ -188,6 +195,7 @@ describe('TimerController', () => {
     expect(controller.studyTimeMin).toBe(50);
     expect(controller.breakTimeMin).toBe(15);
     expect(controller.cyclesCompleted).toBe(1);
+    expect(controller.sounds.isMuted).toBe(true);
     expect(document.querySelector('.time-display').textContent).toBe('50:00');
     expect(document.getElementById('cycles').textContent).toBe('Completed cycles: 1');
   });

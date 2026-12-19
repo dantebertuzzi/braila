@@ -1,5 +1,6 @@
 import { DEFAULT_STUDY_TIME_MIN, DEFAULT_BREAK_TIME_MIN } from './timerConstants.js';
 import { SoundPlayer } from '../audio/SoundPlayer.js';
+import { Notifier } from '../notifications/Notifier.js';
 
 const STORAGE_KEY = 'braila.timer.v1';
 const DEFAULT_TITLE = 'Brai.la - Productivity Timer & Focus Sessions';
@@ -8,6 +9,10 @@ const PLAY_ICON =
   '<svg class="icon" data-icon="play" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 2h2v2h2v2h2v1h2v2h-2v1H8v2H6v2H4z"/></svg>';
 const PAUSE_ICON =
   '<svg class="icon" data-icon="pause" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 2h4v12H3zm6 0h4v12H9z"/></svg>';
+const SOUND_ON_ICON =
+  '<svg class="icon" data-icon="sound-on" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 6h3v4H2zm3-2h2v8H5zm2-2h2v12H7zm3 3h1v1h-1zm1 1h1v4h-1zm-1 4h1v1h-1zm3-7h1v1h-1zm1 1h1v8h-1zm-1 8h1v1h-1z"/></svg>';
+const SOUND_OFF_ICON =
+  '<svg class="icon" data-icon="sound-off" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 6h3v4H2zm3-2h2v8H5zm2-2h2v12H7zm3 3h1v1h-1zm4 0h1v1h-1zm-3 1h1v1h-1zm2 0h1v1h-1zm-1 1h1v2h-1zm-1 2h1v1h-1zm2 0h1v1h-1zm-3 1h1v1h-1zm4 0h1v1h-1z"/></svg>';
 
 function clampInt(value, min, max, fallback) {
   const parsed = parseInt(value, 10);
@@ -20,6 +25,7 @@ export class TimerController {
     this.root = root;
     this.worker = new Worker(new URL('./timer.worker.js', import.meta.url), { type: 'module' });
     this.sounds = new SoundPlayer();
+    this.notifier = new Notifier();
 
     this.studyTimeMin = DEFAULT_STUDY_TIME_MIN;
     this.breakTimeMin = DEFAULT_BREAK_TIME_MIN;
@@ -32,6 +38,8 @@ export class TimerController {
       start: root.getElementById('start'),
       stop: root.getElementById('stop'),
       reset: root.getElementById('reset'),
+      mute: root.getElementById('mute'),
+      notify: root.getElementById('notify'),
       display: root.querySelector('.time-display'),
       phase: root.getElementById('phase'),
       phaseLabel: root.querySelector('#phase .phase-label'),
@@ -59,6 +67,8 @@ export class TimerController {
     }
     this.#syncSettingsUI();
     this.#syncPhaseUI();
+    this.#syncSoundUI();
+    this.#syncNotifyUI();
     this.#render();
   }
 
@@ -68,6 +78,8 @@ export class TimerController {
     this.els.start.addEventListener('click', () => this.toggle());
     this.els.stop.addEventListener('click', () => this.stop());
     this.els.reset.addEventListener('click', () => this.reset());
+    this.els.mute?.addEventListener('click', () => this.toggleMute());
+    this.els.notify?.addEventListener('click', () => this.toggleNotifications());
     this.els.studyInput.addEventListener('input', () => this.#updateSettings());
     this.els.breakInput.addEventListener('input', () => this.#updateSettings());
     this.root.addEventListener('keydown', this.#onKeyDown);
@@ -85,6 +97,9 @@ export class TimerController {
     } else if (e.key === 'r' || e.key === 'R') {
       e.preventDefault();
       this.reset();
+    } else if (e.key === 'm' || e.key === 'M') {
+      e.preventDefault();
+      this.toggleMute();
     }
   }
 
@@ -103,7 +118,11 @@ export class TimerController {
   }
 
   start() {
-    this.worker.postMessage({ command: 'start', minutes: this.minutes, seconds: this.seconds });
+    const wasPaused = this.isPaused;
+    this.sounds.unlock();
+    const payload = { command: 'start', minutes: this.minutes, seconds: this.seconds };
+    if (wasPaused) payload.resume = true;
+    this.worker.postMessage(payload);
     this.isRunning = true;
     this.isPaused = false;
     this.#setStartButtonState(true);
@@ -144,6 +163,18 @@ export class TimerController {
     this.#saveState();
   }
 
+  toggleMute() {
+    this.sounds.toggleMuted();
+    this.#syncSoundUI();
+    this.#saveState();
+  }
+
+  async toggleNotifications() {
+    await this.notifier.toggle();
+    this.#syncNotifyUI();
+    this.#saveState();
+  }
+
   destroy() {
     this.root.removeEventListener('keydown', this.#onKeyDown);
     this.worker.terminate?.();
@@ -153,6 +184,38 @@ export class TimerController {
     this.els.start.innerHTML = running ? PAUSE_ICON : PLAY_ICON;
     this.els.start.setAttribute('aria-label', running ? 'Pause timer' : 'Start timer');
     this.els.start.setAttribute('title', running ? 'Pause (Space)' : 'Start (Space)');
+  }
+
+  #syncSoundUI() {
+    if (!this.els.mute) return;
+    const muted = this.sounds.isMuted;
+    this.els.mute.innerHTML = muted ? SOUND_OFF_ICON : SOUND_ON_ICON;
+    this.els.mute.classList.toggle('is-muted', muted);
+    this.els.mute.setAttribute('aria-pressed', String(muted));
+    this.els.mute.setAttribute('aria-label', muted ? 'Unmute sounds' : 'Mute sounds');
+    this.els.mute.setAttribute('title', muted ? 'Unmute (M)' : 'Mute (M)');
+  }
+
+  #syncNotifyUI() {
+    if (!this.els.notify) return;
+    if (!this.notifier.isSupported) {
+      this.els.notify.disabled = true;
+      this.els.notify.setAttribute('title', 'Notifications not supported in this browser');
+      return;
+    }
+    const enabled = this.notifier.isEnabled;
+    const denied = this.notifier.permission === 'denied';
+    this.els.notify.disabled = denied;
+    this.els.notify.classList.toggle('is-active', enabled);
+    this.els.notify.setAttribute('aria-pressed', String(enabled));
+    this.els.notify.setAttribute(
+      'aria-label',
+      denied ? 'Notifications blocked by browser' : enabled ? 'Disable notifications' : 'Enable notifications',
+    );
+    this.els.notify.setAttribute(
+      'title',
+      denied ? 'Notifications blocked in browser settings' : enabled ? 'Disable desktop notifications' : 'Enable desktop notifications',
+    );
   }
 
   #updateSettings() {
@@ -207,6 +270,7 @@ export class TimerController {
       document.body.classList.remove('finished-background');
       this.sounds.play('beep');
     }
+    this.notifier.notifyCycleComplete(this.isBreak, this.minutes);
     this.seconds = 0;
     this.#render();
     this.start();
@@ -242,6 +306,12 @@ export class TimerController {
         this.studyTimeMin = clampInt(saved.studyTimeMin, 1, 60, DEFAULT_STUDY_TIME_MIN);
         this.breakTimeMin = clampInt(saved.breakTimeMin, 1, 30, DEFAULT_BREAK_TIME_MIN);
         this.cyclesCompleted = clampInt(saved.cyclesCompleted, 0, 9999, 0);
+        if (typeof saved.muted === 'boolean') {
+          this.sounds.setMuted(saved.muted);
+        }
+        if (typeof saved.notificationsEnabled === 'boolean') {
+          this.notifier.setEnabled(saved.notificationsEnabled);
+        }
         return true;
       }
     } catch {
@@ -260,6 +330,8 @@ export class TimerController {
           studyTimeMin: this.studyTimeMin,
           breakTimeMin: this.breakTimeMin,
           cyclesCompleted: this.cyclesCompleted,
+          muted: this.sounds.isMuted,
+          notificationsEnabled: this.notifier.isEnabled,
         }),
       );
     } catch {

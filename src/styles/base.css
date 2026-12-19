@@ -58,8 +58,9 @@ body {
 
 .mk-brand {
   position: fixed;
-  left: 20px;
+  left: 50%;
   bottom: 18px;
+  transform: translateX(-50%);
   z-index: 2;
   display: inline-flex;
   align-items: center;
@@ -74,7 +75,7 @@ body {
 
 .mk-brand:hover {
   opacity: 1;
-  transform: translateY(-2px);
+  transform: translate(-50%, -2px);
   border-color: rgba(196, 224, 255, 0.5);
   box-shadow: 0 0 16px rgba(158, 203, 255, 0.25);
 }
@@ -95,15 +96,20 @@ body {
   filter: drop-shadow(0 1px 4px rgba(4, 9, 24, 0.9));
 }
 
-@media (max-width: 640px) {
+@media (max-width: 640px), (max-height: 740px) {
   body {
     flex-direction: column;
-    gap: 18px;
+    gap: 16px;
   }
 
   .mk-brand {
     position: relative;
     left: auto;
     bottom: auto;
+    transform: none;
+  }
+
+  .mk-brand:hover {
+    transform: translateY(-2px);
   }
 }
